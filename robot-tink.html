@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Robot Tink: Algoritma Macerası</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Trebuchet MS","Comic Sans MS",sans-serif;background:#bfe6ff;color:#1d2b53;padding:14px}
+main{max-width:920px;margin:auto}
+h1{font-size:2rem}
+button{font:bold 1rem inherit;font-family:inherit;border:0;border-radius:10px;padding:10px 14px;cursor:pointer;background:#fff;color:#1d2b53;box-shadow:0 4px 0 #0003}
+button:active{transform:translateY(3px);box-shadow:none}
+button:focus-visible{outline:3px solid #1d2b53}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.on{background:#ffd23f}
+#gorev{background:#fff;border-radius:14px;padding:12px;font-size:1.15rem}
+.oyun{display:flex;gap:16px;flex-wrap:wrap}
+.sol,.sag{flex:1;min-width:290px}
+#grid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;background:#3f8f46;padding:8px;border-radius:16px}
+.k{aspect-ratio:1;background:#8bd66a;border-radius:8px;display:grid;place-items:center;font-size:clamp(20px,6vw,40px);position:relative}
+.k.d{background:#8d6e63}
+.k.c{background:#2b2140}
+.ok{position:absolute;inset:0;font-size:16px;text-align:center;color:#d00;transition:.2s}
+.ileri{background:#4c97ff;color:#fff}
+.don{background:#9966ff;color:#fff}
+.tekrar{background:#ffab19;color:#fff}
+#prog{min-height:180px;background:#fff;border-radius:14px;padding:10px;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.dongu{border-left:14px solid #ffab19;padding:0 0 6px 8px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:160px}
+.aktif{outline:3px dashed #e07b00}
+.yan{outline:4px solid #ffd23f}
+#mesaj{font-size:1.2rem;font-weight:bold;min-height:2.4em}
+.konfeti{position:fixed;top:-40px;font-size:28px;animation:dus 2.2s linear forwards;pointer-events:none}
+@keyframes dus{to{transform:translateY(110vh) rotate(500deg)}}
+.saha{position:relative}
+#tink{position:absolute;--w:calc((100% - 36px)/6);width:var(--w);height:var(--w);left:calc(8px + var(--x)*(var(--w) + 4px));top:calc(8px + var(--y)*(var(--w) + 4px));transition:left .4s,top .4s;z-index:2;pointer-events:none}
+#tink svg{width:100%;height:100%;overflow:visible;animation:zipla 1.2s ease-in-out infinite}
+#yon{position:absolute;inset:0;transition:transform .3s;color:#e6004c;text-align:center;font-size:18px;line-height:8px}
+.goz{animation:kirp 3s infinite;transform-origin:50px 48px}
+.yildiz{animation:don 1.6s ease-in-out infinite}
+#tink.carp svg{animation:salla .15s 4}
+#tink.dus svg{animation:dusus .6s forwards}
+#tink.dans svg{animation:dans .7s 4}
+#mesaj:not(:empty){background:#fff;border-radius:18px;padding:10px 14px;margin-top:12px;animation:pop .35s}
+h1{animation:pop .8s}
+#prog>*{animation:pop .25s}
+.yan{transform:scale(1.12)}
+.bulut{position:fixed;left:-120px;font-size:70px;opacity:.7;z-index:-1;animation:suzul 40s linear infinite}
+@keyframes zipla{50%{transform:translateY(-6%)}}
+@keyframes kirp{94%{transform:scaleY(.1)}}
+@keyframes don{50%{transform:scale(1.25) rotate(20deg)}}
+@keyframes salla{50%{transform:translateX(12%) rotate(10deg)}}
+@keyframes dusus{to{transform:scale(0) rotate(720deg)}}
+@keyframes dans{25%{transform:translateY(-35%) rotate(-20deg)}75%{transform:translateY(-35%) rotate(20deg)}}
+@keyframes pop{from{transform:scale(.6)}}
+@keyframes suzul{to{transform:translateX(calc(100vw + 260px))}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}.bulut{display:none}}
+</style>
+</head>
+<body>
+<div class="bulut" style="top:4%">☁️</div><div class="bulut" style="top:55%;animation-delay:-20s">☁️</div>
+<main>
+<h1>🤖 Robot Tink</h1>
+<div class="row" id="seviyeler"></div>
+<p id="gorev"></p>
+<div class="row oyun">
+  <div class="sol"><div class="saha"><div id="grid"></div><div id="tink"><div id="yon">▲</div>
+<svg viewBox="0 0 100 100"><path d="M50 22V10" stroke="#1d2b53" stroke-width="5"/><circle cx="50" cy="10" r="7" fill="#ff4d6d"/><rect x="14" y="22" width="72" height="60" rx="22" fill="#ffd23f" stroke="#1d2b53" stroke-width="4"/><rect x="25" y="34" width="50" height="30" rx="14" fill="#1d2b53"/><g class="goz" fill="#7ef9ff"><circle cx="39" cy="48" r="6"/><circle cx="61" cy="48" r="6"/></g><path d="M41 71q9 8 18 0" fill="none" stroke="#1d2b53" stroke-width="4" stroke-linecap="round"/><rect x="24" y="82" width="18" height="12" rx="5" fill="#4c97ff"/><rect x="58" y="82" width="18" height="12" rx="5" fill="#4c97ff"/></svg></div></div><p id="mesaj" aria-live="polite"></p></div>
+  <div class="sag">
+    <div class="row">
+      <button class="ileri" onclick="ekle('F')">⬆️ İleri git</button>
+      <button class="don" onclick="ekle('L')">↩️ Sola dön</button>
+      <button class="don" onclick="ekle('R')">↪️ Sağa dön</button>
+      <button class="tekrar" id="tbtn" onclick="ekle('T')">🔁 Tekrarla</button>
+    </div>
+    <p id="sayac"></p>
+    <div id="prog"></div>
+    <div class="row">
+      <button class="on" onclick="calistir()">▶️ Çalıştır</button>
+      <button onclick="yukle(no)">🔄 Baştan</button>
+      <button onclick="if(!mesgul){prog=[];acik=null;ciz()}">🗑️ Temizle</button>
+    </div>
+  </div>
+</div>
+</main>
+<script>
+// S: başlangıç, *: yıldız, #: duvar, O: delik | yon: 0 yukarı, 1 sağ, 2 aşağı, 3 sol
+const S=[
+{g:"Sıralama: Tink'i yıldıza götür! Komutları sırayla diz.",yon:1,m:["......","......","S..*..","......","......","......"]},
+{g:"Dönüşler: Sola ve sağa dönmek Tink'in yönünü değiştirir, onu ilerletmez.",yon:1,m:["......","......","..*...","......","S.....","......"]},
+{g:"İki yıldızı da topla!",yon:1,m:["......","......","...*..","..#...",".##...","S..*.."]},
+{g:"Hata ayıklama: Bu kodda bir yanlış var! Hatalı bloğu bulup düzelt. (Bloğa dokunursan silinir, Temizle ile baştan da yazabilirsin.)",yon:0,hazir:"FFLFFF",m:["......","......","....*.","......",".S....","......"]},
+{g:"Döngü: Yıldıza sadece 2 blokla ulaş! 🔁 Tekrarla bloğunu kullan.",yon:1,max:2,m:["######","......","......","S....*","......","######"]},
+{g:"Deliklere düşme! Tekrar eden örüntüyü bul. En fazla 5 blok.",yon:0,max:5,m:["OOOOOO","OOO.*O","OO..OO","O..OOO","..OOOO","SOOOOO"]},
+{g:"Kare çiz: 3 yıldızı en fazla 5 blokla topla.",yon:0,max:5,m:["......",".*..*.","..##..","..##..",".S..*.","......"]},
+{g:"Büyük final: Bütün yıldızları en fazla 8 blokla topla!",yon:1,max:8,m:["S.*OOO","OO.OOO","OO*..O","OOOO.O","OOOO**","OOOOOO"]}
+];
+const AD={F:["⬆️ İleri git","ileri"],L:["↩️ Sola dön","don"],R:["↪️ Sağa dön","don"]};
+const $=id=>document.getElementById(id), bekle=t=>new Promise(r=>setTimeout(r,t));
+let no=0,prog=[],acik=null,robot,yildiz,mesgul=false,biten=new Set(),ses;
+
+function bip(f){try{ses=ses||new AudioContext();const o=ses.createOscillator(),g=ses.createGain();o.frequency.value=f;g.gain.value=.08;o.connect(g).connect(ses.destination);o.start();o.stop(ses.currentTime+.12)}catch(e){}}
+function sifirla(){$("tink").className="";const s=S[no];yildiz=new Set();s.m.forEach((r,y)=>[...r].forEach((c,x)=>{if(c=="S")robot={x,y,d:s.yon,a:s.yon*90};if(c=="*")yildiz.add(x+","+y)}));tahta()}
+function yukle(n){if(mesgul)return;no=n;acik=null;prog=[...(S[n].hazir||"")].map(t=>({t}));$("gorev").textContent=(n+1)+". görev — "+S[n].g;$("mesaj").textContent=["Merhaba, ben Tink! Bana yolu gösterir misin? 👋","Yıldızları çok seviyorum! ⭐","Sana güveniyorum, kaptan! 🚀"][n%3];sifirla();ciz()}
+function tahta(){
+  const t=$("tink");t.style.setProperty("--x",robot.x);t.style.setProperty("--y",robot.y);$("yon").style.transform=`rotate(${robot.a}deg)`;
+  $("grid").innerHTML=S[no].m.map((r,y)=>[...r].map((c,x)=>{
+    return `<div class="k ${c=="#"?"d":c=="O"?"c":""}">${yildiz.has(x+","+y)?'<span class="yildiz">⭐</span>':c=="#"?"🧱":""}</div>`}).join("")).join("");
+}
+const say=l=>l.reduce((a,b)=>a+1+(b.body?say(b.body):0),0);
+function ekle(t){
+  if(mesgul)return;
+  if(t=="T"&&acik){acik=null;return ciz()}
+  if(S[no].max&&say(prog)>=S[no].max){$("mesaj").textContent="Blok hakkın doldu. Döngüyle kısaltabilir misin?";return}
+  const b=t=="T"?{t,n:2,body:[]}:{t};
+  (acik?acik.body:prog).push(b);
+  if(t=="T")acik=b;
+  bip(500);ciz();
+}
+function blok(b,liste){
+  const sil=()=>{if(mesgul)return;liste.splice(liste.indexOf(b),1);if(b==acik)acik=null;ciz()};
+  const dug=(yazi,sinif,f)=>{const e=document.createElement("button");e.textContent=yazi;e.className=sinif;e.onclick=f;return e};
+  if(b.t!="T")return b.el=dug(AD[b.t][0],AD[b.t][1],sil);
+  const d=document.createElement("div");d.className="dongu"+(b==acik?" aktif":"");
+  const bas=document.createElement("div");bas.className="row";bas.style.margin=0;
+  bas.append(dug("🔁 "+b.n+" kez tekrarla","tekrar",()=>{if(!mesgul){b.n=b.n%6+1;ciz()}}),dug("✖","",sil));
+  d.append(bas,...b.body.map(c=>blok(c,b.body)));return d;
+}
+function ciz(){
+  $("prog").replaceChildren(...prog.map(b=>blok(b,prog)));
+  if(!prog.length)$("prog").textContent="Komut bloklarına dokunarak kodunu yaz. 👆";
+  $("tbtn").textContent=acik?"✅ Döngüyü kapat":"🔁 Tekrarla";
+  $("sayac").textContent="Blok: "+say(prog)+(S[no].max?" / "+S[no].max:"");
+  $("seviyeler").replaceChildren(...S.map((s,i)=>{const e=document.createElement("button");e.textContent=(biten.has(i)?"⭐ ":"")+(i+1);e.className=i==no?"on":"";e.onclick=()=>yukle(i);return e}));
+}
+async function yurut(liste){
+  for(const b of liste){
+    if(b.t=="T"){for(let i=0;i<b.n;i++)if(!await yurut(b.body))return false;continue}
+    b.el.classList.add("yan");
+    let hata="";
+    if(b.t=="L"){robot.d=(robot.d+3)%4;robot.a-=90}
+    else if(b.t=="R"){robot.d=(robot.d+1)%4;robot.a+=90}
+    else{
+      const x=robot.x+[0,1,0,-1][robot.d],y=robot.y+[-1,0,1,0][robot.d],c=S[no].m[y]?.[x];
+      if(!c||c=="#")hata="Güm! Tink çarptı. 💥 Kodunu kontrol et.";
+      else{robot.x=x;robot.y=y;if(c=="O")hata="Tink deliğe düştü! 🕳️ Bir daha dene.";else if(yildiz.delete(x+","+y))bip(900)}
+    }
+    tahta();await bekle(450);b.el.classList.remove("yan");
+    if(hata){$("tink").className=hata.includes("delik")?"dus":"carp";$("mesaj").textContent=hata;bip(150);return false}
+  }
+  return true;
+}
+async function calistir(){
+  if(mesgul||!prog.length)return;
+  mesgul=true;acik=null;ciz();sifirla();$("mesaj").textContent="Tink çalışıyor...";
+  if(await yurut(prog)){
+    if(yildiz.size){$("mesaj").textContent="Az kaldı! Toplanmamış yıldız var. ⭐"}
+    else{biten.add(no);$("tink").className="dans";ciz();$("mesaj").textContent=biten.size==S.length?"🏆 Tebrikler, artık bir algoritma ustasısın!":"Harika! 🎉 Sıradaki göreve geçebilirsin.";kutla()}
+  }
+  mesgul=false;
+}
+function kutla(){bip(700);setTimeout(()=>bip(1000),140);for(let i=0;i<30;i++){const k=document.createElement("span");k.className="konfeti";k.textContent=["🎉","⭐","🟦","🔺","🟡"][i%5];k.style.left=Math.random()*95+"vw";k.style.animationDelay=Math.random()+"s";document.body.append(k);setTimeout(()=>k.remove(),3500)}}
+yukle(0);
+</script>
+</body>
+</html>
